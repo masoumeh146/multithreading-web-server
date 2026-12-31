@@ -52,7 +52,7 @@ char *stats_report(stats_t *s, int queue_len, int queue_max)
     if (!f)
         return NULL;
 
-    pthread_mutex_lock(&s->lock); /* one consistent snapshot of the counters */
+    pthread_mutex_lock(&s->lock); 
     fprintf(f, "total_requests: %lu\n", s->total);
     for (int i = 0; i < s->nthreads; i++)
         fprintf(f, "thread %d: %lu\n", i, s->per_thread[i]);

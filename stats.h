@@ -18,7 +18,6 @@ void stats_request(stats_t *s, int worker, double wait_ms);
 void stats_hit(stats_t *s);
 void stats_miss(stats_t *s);
 void stats_evictions(stats_t *s, int n);
-/* Returns a malloc'd text report (NULL on allocation failure). */
 char *stats_report(stats_t *s, int queue_len, int queue_max);
 
 #endif

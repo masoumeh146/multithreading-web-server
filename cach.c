@@ -5,7 +5,7 @@
 
 static unsigned hash(const char *s)
 {
-    unsigned h = 2166136261u; /* FNV-1a */
+    unsigned h = 2166136261u;
     while (*s)
         h = (h ^ (unsigned char)*s++) * 16777619u;
     return h % CACHE_BUCKETS;
@@ -48,7 +48,6 @@ entry_t *cache_get(cache_t *c, const char *key)
     entry_t *e = find(c, key);
     if (e) {
         atomic_fetch_add(&e->refs, 1);
-        /* Other readers may be here too, so the reorder needs its own lock. */
         pthread_mutex_lock(&c->lru_lock);
         if (c->head != e) {
             list_unlink(c, e);
@@ -62,7 +61,7 @@ entry_t *cache_get(cache_t *c, const char *key)
 
 void cache_release(entry_t *e)
 {
-    if (atomic_fetch_sub(&e->refs, 1) == 1) { /* that was the last reference */
+    if (atomic_fetch_sub(&e->refs, 1) == 1) { 
         free(e->key);
         free(e->data);
         free(e);
@@ -78,7 +77,7 @@ static void evict_lru(cache_t *c)
     *pp = victim->hnext;
     list_unlink(c, victim);
     c->used -= victim->size;
-    cache_release(victim); /* freed now, or when its last reader finishes */
+    cache_release(victim);
 }
 
 int cache_put(cache_t *c, const char *key, char *data, size_t size)
@@ -101,7 +100,7 @@ int cache_put(cache_t *c, const char *key, char *data, size_t size)
 
     int evicted = 0;
     pthread_rwlock_wrlock(&c->rwlock);
-    if (find(c, key)) { /* another worker inserted it meanwhile */
+    if (find(c, key)) { 
         pthread_rwlock_unlock(&c->rwlock);
         cache_release(e);
         return 0;
