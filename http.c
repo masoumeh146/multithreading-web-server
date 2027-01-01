@@ -251,7 +251,7 @@ static void serve_file(server_t *srv, const request_t *r)
 static void spin(long ms)
 {
     struct timespec t = { ms / 1000, (ms % 1000) * 1000000L };
-    while (nanosleep(&t, &t) != 0 && errno == EINTR)
+    while (nanosleep(&t, &t) != 0 && errno == EINTR);
 }
 
 static void close_connection(int fd)
